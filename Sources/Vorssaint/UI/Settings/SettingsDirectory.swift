@@ -400,6 +400,7 @@ enum SettingsDirectory {
                                         (.middleClick, [s.middleClickTapPicker, s.middleClickEnable]),
                                         (.trackpadGestures,
                                          [FeatureStrings.trackpadGestures(language).title,
+                                          FeatureStrings.trackpadGestures(language).enableLabel,
                                           FeatureStrings.trackpadGestures(language).kindSwipeLeft,
                                           FeatureStrings.trackpadGestures(language).kindPinchIn,
                                           FeatureStrings.trackpadGestures(language).missionControl,
