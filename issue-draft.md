@@ -8,7 +8,7 @@ I keep Low Power Mode on most of the time and switch it off in Control Center wh
 ### Proposed Solution
 A new optional feature in Energy and display, off by default, with two independent options:
 
-1. **Re-enable on power change.** When the Mac switches between the power adapter and battery, Vorssaint turns Low Power Mode back on. It listens with `IOPSNotificationCreateRunLoopSource` (no polling) and only while this option is on; nothing runs when it is off.
+1. **Re-enable on power change.** When the charger is unplugged, plugged in, or both (user's choice, both by default), Vorssaint turns Low Power Mode back on. It listens with `IOPSNotificationCreateRunLoopSource` (no polling) and only while this option is on; nothing runs when it is off.
 2. **Global shortcut.** A configurable shortcut toggles Low Power Mode on and off and confirms the new state with the usual quick-tool HUD. It also appears as a row in Quick Toggles.
 
 State is read from `ProcessInfo.isLowPowerModeEnabled` and `NSProcessInfoPowerStateDidChange`.
