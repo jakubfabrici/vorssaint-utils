@@ -115,6 +115,7 @@ final class CleaningModeManager: ObservableObject {
         // middle-click emulation and gestures must not fire from them.
         MiddleClickService.shared.suspend()
         TrackpadGestureService.shared.suspend()
+        TrackpadEdgeSliderService.shared.suspend()
         MouseNavigationService.shared.suspend()
         // A stray side-button press while wiping the mouse must not type a
         // key combination into the frontmost app (the synthesized keys are
@@ -203,6 +204,7 @@ final class CleaningModeManager: ObservableObject {
         // Also resumes the gesture recognizer, which follows every middle
         // click sync.
         MiddleClickService.shared.syncWithPreferences()
+        TrackpadEdgeSliderService.shared.syncWithPreferences()
         MouseNavigationService.shared.syncWithPreferences()
         MouseButtonShortcutService.shared.syncWithPreferences()
         RadialMenuService.shared.syncWithPreferences()

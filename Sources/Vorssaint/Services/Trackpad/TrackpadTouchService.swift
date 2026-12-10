@@ -33,6 +33,7 @@ final class TrackpadTouchService: ObservableObject {
     enum Reader: Hashable {
         case middleClick
         case gestures
+        case edgeSliders
     }
 
     private struct Subscription {
