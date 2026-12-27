@@ -248,6 +248,7 @@ struct MetricsTests {
                 SwitcherWindowCloseTests.run(suite)
                 WindowServerCaptureContract.run(suite)
             }),
+            ("charge-limit", { ChargeLimitTests.run(suite) }),
             ("keep-awake", {
                 KeepAwakeCatalogContract.run(suite)
                 MenuPanelToggleLabelContract.run(suite)

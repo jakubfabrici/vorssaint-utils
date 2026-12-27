@@ -4,8 +4,8 @@
 import SwiftUI
 
 /// The Energy page: Keep Awake with its live status and options, the
-/// displays' brightness and power, extra brightness on XDR panels, and
-/// Bluetooth on sleep. One card per feature, opened by a row that names it,
+/// displays' brightness and power, extra brightness on XDR panels,
+/// Bluetooth on sleep and the charge limit. One card per feature, opened by a row that names it,
 /// says what it is doing right now and switches it.
 struct EnergySettings: View {
     var focus: SettingsSectionAnchor?
@@ -15,6 +15,8 @@ struct EnergySettings: View {
     @ObservedObject private var permissions = Permissions.shared
     @ObservedObject private var extraBrightness = ExtraBrightnessService.shared
     @ObservedObject private var brightness = BrightnessService.shared
+    @ObservedObject private var chargeLimit = ChargeLimitService.shared
+    @ObservedObject private var helper = FanControlService.shared
     @AppStorage(DefaultsKey.brightnessControlEnabled) private var brightnessEnabled = false
     @AppStorage(DefaultsKey.brightnessKeysEnabled) private var brightnessKeysEnabled = false
     @AppStorage(DefaultsKey.brightnessOSDEnabled) private var brightnessOSDEnabled = false
@@ -26,6 +28,8 @@ struct EnergySettings: View {
     @AppStorage(DefaultsKey.extraBrightnessLevel) private var extraBrightnessLevel = 100
     @AppStorage(DefaultsKey.bluetoothSleepEnabled) private var bluetoothSleepEnabled = false
     @AppStorage(DefaultsKey.bluetoothSleepRestoreOnWake) private var bluetoothSleepRestoreOnWake = true
+    @AppStorage(DefaultsKey.chargeLimitEnabled) private var chargeLimitEnabled = false
+    @AppStorage(DefaultsKey.chargeLimitPercent) private var chargeLimitPercent = ChargeLimitPolicy.defaultLimit
     @AppStorage(DefaultsKey.defaultDuration) private var defaultDuration = 0
     @AppStorage(DefaultsKey.batteryLimit) private var batteryLimit = 10
     @AppStorage(DefaultsKey.keepAwakeAutoStart) private var keepAwakeAutoStart = false
@@ -67,6 +71,10 @@ struct EnergySettings: View {
                     bluetoothCard
                         .settingsSectionAnchor(.bluetoothSleep, cornerRadius: 16)
                 }
+                if (focus == nil || focus == .chargeLimit), AppFeature.chargeLimit.isAvailable {
+                    chargeLimitCard
+                        .settingsSectionAnchor(.chargeLimit, cornerRadius: 16)
+                }
             }
             .frame(maxWidth: 760)
             .frame(maxWidth: .infinity)
@@ -97,6 +105,10 @@ struct EnergySettings: View {
             // Displays may have changed since launch (docked, clamshell).
             BrightnessService.shared.refresh()
         }
+        if focus == nil || focus == .chargeLimit, AppFeature.chargeLimit.isAvailable {
+            chargeLimitPercent = ChargeLimitPolicy.sanitized(chargeLimitPercent)
+            ChargeLimitService.shared.syncWithPreferences()
+        }
     }
 
     private var pageTitle: String {
@@ -105,6 +117,7 @@ struct EnergySettings: View {
         case .brightness: return FeatureStrings.brightness(l10n.language).pageTitle
         case .extraBrightness: return l10n.s.extraBrightnessName
         case .bluetoothSleep: return FeatureStrings.bluetoothSleep(l10n.language).pageTitle
+        case .chargeLimit: return FeatureStrings.chargeLimit(l10n.language).pageTitle
         default: return l10n.s.tabEnergy
         }
     }
@@ -115,6 +128,7 @@ struct EnergySettings: View {
         case .brightness: return FeatureStrings.brightness(l10n.language).hubDescription
         case .extraBrightness: return FeatureStrings.hub(l10n.language).descExtraBrightness
         case .bluetoothSleep: return FeatureStrings.bluetoothSleep(l10n.language).hubDescription
+        case .chargeLimit: return FeatureStrings.chargeLimit(l10n.language).hubDescription
         default: return FeatureStrings.settingsPages(l10n.language).energyDescription
         }
     }
@@ -518,6 +532,73 @@ struct EnergySettings: View {
                             caption: strings.unsupported) {
                     EmptyView()
                 }
+            }
+        }
+    }
+
+    // MARK: - Charge limit
+
+    private var chargeLimitCard: some View {
+        let strings = FeatureStrings.chargeLimit(l10n.language)
+        return SettingsCard {
+            if ChargeLimitService.isSupported {
+                SettingsRow(symbol: "battery.75percent", title: strings.enable, caption: strings.enableCaption) {
+                    Toggle(strings.enable, isOn: $chargeLimitEnabled)
+                        .labelsHidden()
+                        .onChange(of: chargeLimitEnabled) { _, _ in
+                            ChargeLimitService.shared.enabledDidChange()
+                        }
+                }
+                if chargeLimitEnabled {
+                    HStack(spacing: 12) {
+                        Text(strings.limitLabel)
+                        Slider(value: Binding(get: { Double(chargeLimitPercent) },
+                                              set: { chargeLimitPercent = Int($0.rounded()) }),
+                               in: Double(ChargeLimitPolicy.range.lowerBound)...Double(ChargeLimitPolicy.range.upperBound))
+                            .accessibilityLabel(strings.limitLabel)
+                            .accessibilityValue("\(chargeLimitPercent)%")
+                        Text("\(chargeLimitPercent)%")
+                            .font(.system(.body, design: .monospaced))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 44, alignment: .trailing)
+                        Stepper(strings.limitLabel, value: $chargeLimitPercent, in: ChargeLimitPolicy.range)
+                            .labelsHidden()
+                    }
+                    .padding(.leading, settingsRowTextInset)
+                    .onChange(of: chargeLimitPercent) { _, _ in
+                        ChargeLimitService.shared.percentDidChange()
+                    }
+                    chargeLimitState(strings)
+                        .padding(.leading, settingsRowTextInset)
+                }
+            } else {
+                SettingsRow(symbol: "battery.75percent", title: strings.pageTitle, caption: strings.unsupported) {
+                    EmptyView()
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func chargeLimitState(_ strings: ChargeLimitStrings) -> some View {
+        if helper.accessState != .enabled {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(strings.approvalCaption)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(FeatureStrings.fanControl(l10n.language).openSettings) { helper.authorize() }
+            }
+        } else if chargeLimit.failed {
+            Text(strings.failed)
+                .font(.caption)
+                .foregroundStyle(.red)
+                .fixedSize(horizontal: false, vertical: true)
+        } else if let status = chargeLimit.status {
+            if status.isChargingToFull {
+                Text(strings.chargingToFull).font(.caption).foregroundStyle(.secondary)
+            } else if let limit = status.limit {
+                Text(String(format: strings.activeFormat, limit)).font(.caption).foregroundStyle(.secondary)
             }
         }
     }

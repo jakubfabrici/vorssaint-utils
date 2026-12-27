@@ -79,6 +79,9 @@ enum FanControlIdentifiers {
     func applyConfiguration(_ configuration: Data, withReply reply: @escaping (Data) -> Void)
     func heartbeat(withReply reply: @escaping (Data) -> Void)
     func restoreAutomatic(withReply reply: @escaping (Data) -> Void)
+    func chargeLimitStatus(withReply reply: @escaping (Data) -> Void)
+    /// Zero releases the limit.
+    func setChargeLimit(_ limit: Int, withReply reply: @escaping (Data) -> Void)
 }
 
 enum FanControlIPC {
