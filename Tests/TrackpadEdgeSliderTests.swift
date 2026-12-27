@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Vorssaint
 
+import CoreGraphics
 import Foundation
 
 enum TrackpadEdgeSliderTests {
@@ -117,11 +118,19 @@ enum TrackpadEdgeSliderTests {
         suite.expect(touch(&slide, x: 0.95, y: lastY + 0.5).steps == Support.maxStepsPerFrame,
                "one frame changes at most \(Support.maxStepsPerFrame) steps")
 
-        // The finger may drift inward once the slide has started.
+        // Only the edge adjusts, also once the slide has started.
         (slide, lastY) = committedSlide()
-        let drifting = touch(&slide, x: 0.55, y: lastY + stepTravel * 2.2)
-        suite.expect(drifting.steps == 2 && drifting.holdsPointer,
-               "a committed slide survives the finger drifting off the edge")
+        let drifting = touch(&slide, x: 0.55, y: lastY + stepTravel * 6.2)
+        suite.expect(drifting.steps == 0 && !drifting.haptic && drifting.holdsPointer,
+               "a finger that drifts off the edge stops changing the level")
+        suite.expect(touch(&slide, x: 0.95, y: lastY + stepTravel * 6.3).steps == 0,
+               "coming back to the edge does not catch up on the travel made outside it")
+        suite.expect(touch(&slide, x: 0.95, y: lastY + stepTravel * 8.5).steps == 2,
+               "back on the edge the slide goes on")
+        (slide, lastY) = committedSlide()
+        suite.expect(touch(&slide, x: 1 - defaultZone - Support.zoneExitMargin + 0.005,
+                           y: lastY + stepTravel * 2.2).steps == 2,
+               "a slight wobble past the edge does not interrupt the slide")
 
         // MARK: Sensitivity, direction and width
 
@@ -243,6 +252,33 @@ enum TrackpadEdgeSliderTests {
         suite.expect(touch(&slide, x: 0.95, y: lastY + 0.2) == .idle,
                "resetting the engine drops a slide in progress")
 
+        // MARK: Holding a key
+
+        var shiftOnly = Config()
+        shiftOnly.modifier = .shift
+        func holding(_ engine: inout Engine, _ flags: CGEventFlags, y: Float) -> TrackpadEdgeSliderOutput {
+            engine.update(fingerCount: 1, position: (0.95, y), typedRecently: false, flags: flags)
+        }
+        for flags in [[], .maskCommand, [.maskShift, .maskCommand]] as [CGEventFlags] {
+            engine = readyEngine(shiftOnly)
+            suite.expect(holding(&engine, flags, y: 0.40) == .idle
+                    && holding(&engine, .maskShift, y: 0.60) == .idle,
+                   "without exactly the chosen key a touch stays ordinary until the finger lifts")
+        }
+        engine = readyEngine(shiftOnly)
+        let shiftHeld: CGEventFlags = [.maskShift, .maskAlphaShift]
+        _ = holding(&engine, shiftHeld, y: 0.40)
+        let heldY = 0.40 + Support.commitTravel + 0.001
+        _ = holding(&engine, shiftHeld, y: heldY)
+        suite.expect(holding(&engine, shiftHeld, y: heldY + stepTravel * 2.2).steps == 2,
+               "holding the chosen key slides as usual, whatever Caps Lock is")
+        suite.expect(holding(&engine, [], y: heldY + stepTravel * 6) == .idle
+                && holding(&engine, .maskShift, y: heldY + stepTravel * 9) == .idle,
+               "letting go of the key ends the slide")
+        engine = readyEngine()
+        suite.expect(holding(&engine, .maskCommand, y: 0.40).holdsPointer,
+               "with no key chosen, held keys make no difference")
+
         // MARK: Keys
 
         suite.expect(Support.keyCode(for: .volume, raising: true) == 0
@@ -288,7 +324,9 @@ enum TrackpadEdgeSliderTests {
             for key in [DefaultsKey.trackpadEdgeSlidersLeft, DefaultsKey.trackpadEdgeSlidersRight,
                         DefaultsKey.trackpadEdgeSlidersBottom,
                         DefaultsKey.trackpadEdgeSlidersWidth, DefaultsKey.trackpadEdgeSlidersSensitivity,
-                        DefaultsKey.trackpadEdgeSlidersHaptics, DefaultsKey.trackpadEdgeSlidersReversed] {
+                        DefaultsKey.trackpadEdgeSlidersHaptics, DefaultsKey.trackpadEdgeSlidersReversed,
+                        DefaultsKey.trackpadEdgeSlidersRequiresModifier,
+                        DefaultsKey.trackpadEdgeSlidersModifier] {
                 saved.set(Defaults.registeredDefaults[key], forKey: key)
             }
             suite.expect(Config(defaults: saved) == Config(),
@@ -305,6 +343,15 @@ enum TrackpadEdgeSliderTests {
                     && abs(read.zone - 0.20) < 0.0001 && abs(read.sensitivity - 1.5) < 0.0001
                     && !read.haptics && read.reversed,
                    "saved choices are what the engine runs with")
+            saved.set("option", forKey: DefaultsKey.trackpadEdgeSlidersModifier)
+            suite.expect(Config(defaults: saved).modifier == nil,
+                   "a chosen key does nothing until holding one is turned on")
+            saved.set(true, forKey: DefaultsKey.trackpadEdgeSlidersRequiresModifier)
+            suite.expect(Config(defaults: saved).modifier == .option,
+                   "the chosen key is the one the engine asks for")
+            saved.set("hyper", forKey: DefaultsKey.trackpadEdgeSlidersModifier)
+            suite.expect(Config(defaults: saved).modifier == .shift,
+                   "an unknown saved key falls back to Shift")
             saved.set(500, forKey: DefaultsKey.trackpadEdgeSlidersWidth)
             saved.set(0, forKey: DefaultsKey.trackpadEdgeSlidersSensitivity)
             let repaired = Config(defaults: saved)
@@ -332,14 +379,17 @@ enum TrackpadEdgeSliderTests {
                 && registered[DefaultsKey.trackpadEdgeSlidersSensitivity] as? Int
                     == Defaults.defaultTrackpadEdgeSliderSensitivity
                 && registered[DefaultsKey.trackpadEdgeSlidersHaptics] as? Bool == true
-                && registered[DefaultsKey.trackpadEdgeSlidersReversed] as? Bool == false,
-               "edge sliders start off, left brightness and right volume, with a light tick")
+                && registered[DefaultsKey.trackpadEdgeSlidersReversed] as? Bool == false
+                && registered[DefaultsKey.trackpadEdgeSlidersRequiresModifier] as? Bool == false
+                && registered[DefaultsKey.trackpadEdgeSlidersModifier] as? String == "shift",
+               "edge sliders start off, left brightness and right volume, with a light tick and no key to hold")
         suite.expect(SettingsBackupSupport.exportKeys().isSuperset(of: [
             DefaultsKey.trackpadEdgeSlidersEnabled, DefaultsKey.trackpadEdgeSlidersLeft,
             DefaultsKey.trackpadEdgeSlidersRight, DefaultsKey.trackpadEdgeSlidersBottom,
             DefaultsKey.trackpadEdgeSlidersWidth,
             DefaultsKey.trackpadEdgeSlidersSensitivity, DefaultsKey.trackpadEdgeSlidersHaptics,
             DefaultsKey.trackpadEdgeSlidersReversed,
+            DefaultsKey.trackpadEdgeSlidersRequiresModifier, DefaultsKey.trackpadEdgeSlidersModifier,
         ]), "settings backup carries every edge slider choice")
 
         let runtimeSource = (try? String(contentsOfFile: "Sources/Vorssaint/App/FeatureRuntime.swift",
@@ -396,6 +446,8 @@ enum TrackpadEdgeSliderTests {
                          y: 0.035)
         suite.expect(back.steps == -2,
                "sliding left seeks back")
+        suite.expect(touch(&engine, x: seekStart + Support.seekStepTravel * 4, y: 0.40).steps == 0,
+               "a finger that moves up off the bottom edge stops seeking")
         engine = readyEngine(seeking)
         _ = touch(&engine, x: 0.40, y: 0.03)
         suite.expect(touch(&engine, x: 0.40, y: defaultZone + Support.zoneExitMargin + 0.02) == .idle,
@@ -424,7 +476,7 @@ enum TrackpadEdgeSliderTests {
             let text = FeatureStrings.trackpadEdgeSliders(language)
             let all = [text.title, text.caption, text.leftLabel, text.rightLabel, text.bottomLabel,
                        text.actionOff, text.actionBrightness, text.actionVolume, text.actionSeek, text.widthLabel, text.sensitivityLabel,
-                       text.hapticsLabel, text.reverseLabel]
+                       text.hapticsLabel, text.reverseLabel, text.requiresModifierLabel]
             suite.expect(all.allSatisfy { !$0.trimmingCharacters(in: .whitespaces).isEmpty },
                          "edge slider strings exist for \(language.rawValue)")
             suite.expect(Set([text.actionOff, text.actionBrightness, text.actionVolume, text.actionSeek]).count == 4

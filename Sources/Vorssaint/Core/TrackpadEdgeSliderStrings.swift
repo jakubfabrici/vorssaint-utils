@@ -17,6 +17,7 @@ struct TrackpadEdgeSliderStrings {
     let sensitivityLabel: String
     let hapticsLabel: String
     let reverseLabel: String
+    let requiresModifierLabel: String
 
     func label(for action: TrackpadEdgeSliderAction) -> String {
         switch action {
@@ -64,7 +65,8 @@ extension TrackpadEdgeSliderStrings {
         widthLabel: "Edge width",
         sensitivityLabel: "Sensitivity",
         hapticsLabel: "Haptic feedback",
-        reverseLabel: "Reverse direction"
+        reverseLabel: "Reverse direction",
+        requiresModifierLabel: "Only while holding a key"
     )
 
     static let ptBR = TrackpadEdgeSliderStrings(
@@ -80,7 +82,8 @@ extension TrackpadEdgeSliderStrings {
         widthLabel: "Largura da borda",
         sensitivityLabel: "Sensibilidade",
         hapticsLabel: "Resposta tátil",
-        reverseLabel: "Inverter direção"
+        reverseLabel: "Inverter direção",
+        requiresModifierLabel: "Somente ao manter uma tecla pressionada"
     )
 
     static let tr = TrackpadEdgeSliderStrings(
@@ -96,7 +99,8 @@ extension TrackpadEdgeSliderStrings {
         widthLabel: "Kenar genişliği",
         sensitivityLabel: "Hassasiyet",
         hapticsLabel: "Dokunsal geri bildirim",
-        reverseLabel: "Yönü ters çevir"
+        reverseLabel: "Yönü ters çevir",
+        requiresModifierLabel: "Yalnızca bir tuş basılı tutulurken"
     )
 
     static let ru = TrackpadEdgeSliderStrings(
@@ -112,7 +116,8 @@ extension TrackpadEdgeSliderStrings {
         widthLabel: "Ширина края",
         sensitivityLabel: "Чувствительность",
         hapticsLabel: "Тактильный отклик",
-        reverseLabel: "Обратное направление"
+        reverseLabel: "Обратное направление",
+        requiresModifierLabel: "Только при удерживании клавиши"
     )
 
     static let es = TrackpadEdgeSliderStrings(
@@ -128,7 +133,8 @@ extension TrackpadEdgeSliderStrings {
         widthLabel: "Ancho del borde",
         sensitivityLabel: "Sensibilidad",
         hapticsLabel: "Respuesta háptica",
-        reverseLabel: "Invertir dirección"
+        reverseLabel: "Invertir dirección",
+        requiresModifierLabel: "Solo al mantener pulsada una tecla"
     )
 
     static let sk = TrackpadEdgeSliderStrings(
@@ -144,7 +150,8 @@ extension TrackpadEdgeSliderStrings {
         widthLabel: "Šírka okraja",
         sensitivityLabel: "Citlivosť",
         hapticsLabel: "Haptická odozva",
-        reverseLabel: "Obrátiť smer"
+        reverseLabel: "Obrátiť smer",
+        requiresModifierLabel: "Len pri podržaní klávesu"
     )
 
     static let de = TrackpadEdgeSliderStrings(
@@ -160,7 +167,8 @@ extension TrackpadEdgeSliderStrings {
         widthLabel: "Randbreite",
         sensitivityLabel: "Empfindlichkeit",
         hapticsLabel: "Haptisches Feedback",
-        reverseLabel: "Richtung umkehren"
+        reverseLabel: "Richtung umkehren",
+        requiresModifierLabel: "Nur bei gedrückter Taste"
     )
 
     static let fr = TrackpadEdgeSliderStrings(
@@ -176,7 +184,8 @@ extension TrackpadEdgeSliderStrings {
         widthLabel: "Largeur du bord",
         sensitivityLabel: "Sensibilité",
         hapticsLabel: "Retour haptique",
-        reverseLabel: "Inverser le sens"
+        reverseLabel: "Inverser le sens",
+        requiresModifierLabel: "Uniquement en maintenant une touche"
     )
 
     static let it = TrackpadEdgeSliderStrings(
@@ -192,7 +201,8 @@ extension TrackpadEdgeSliderStrings {
         widthLabel: "Larghezza del bordo",
         sensitivityLabel: "Sensibilità",
         hapticsLabel: "Feedback aptico",
-        reverseLabel: "Inverti direzione"
+        reverseLabel: "Inverti direzione",
+        requiresModifierLabel: "Solo tenendo premuto un tasto"
     )
 
     static let ja = TrackpadEdgeSliderStrings(
@@ -208,7 +218,8 @@ extension TrackpadEdgeSliderStrings {
         widthLabel: "端の幅",
         sensitivityLabel: "感度",
         hapticsLabel: "触覚フィードバック",
-        reverseLabel: "方向を反転"
+        reverseLabel: "方向を反転",
+        requiresModifierLabel: "キーを押している間のみ"
     )
 
     static let ko = TrackpadEdgeSliderStrings(
@@ -224,7 +235,8 @@ extension TrackpadEdgeSliderStrings {
         widthLabel: "가장자리 너비",
         sensitivityLabel: "감도",
         hapticsLabel: "햅틱 피드백",
-        reverseLabel: "방향 반전"
+        reverseLabel: "방향 반전",
+        requiresModifierLabel: "키를 누르고 있는 동안에만"
     )
 
     static let zhHans = TrackpadEdgeSliderStrings(
@@ -240,7 +252,8 @@ extension TrackpadEdgeSliderStrings {
         widthLabel: "边缘宽度",
         sensitivityLabel: "灵敏度",
         hapticsLabel: "触感反馈",
-        reverseLabel: "反转方向"
+        reverseLabel: "反转方向",
+        requiresModifierLabel: "仅在按住按键时"
     )
 
     static let zhTW = TrackpadEdgeSliderStrings(
@@ -256,7 +269,8 @@ extension TrackpadEdgeSliderStrings {
         widthLabel: "邊緣寬度",
         sensitivityLabel: "靈敏度",
         hapticsLabel: "觸覺回饋",
-        reverseLabel: "反轉方向"
+        reverseLabel: "反轉方向",
+        requiresModifierLabel: "僅在按住按鍵時"
     )
 
     static let zhHK = TrackpadEdgeSliderStrings(
@@ -272,7 +286,8 @@ extension TrackpadEdgeSliderStrings {
         widthLabel: "邊緣寬度",
         sensitivityLabel: "靈敏度",
         hapticsLabel: "觸感回饋",
-        reverseLabel: "反轉方向"
+        reverseLabel: "反轉方向",
+        requiresModifierLabel: "只喺撳住按鍵時"
     )
 
     static let uk = TrackpadEdgeSliderStrings(
@@ -288,6 +303,7 @@ extension TrackpadEdgeSliderStrings {
         widthLabel: "Ширина краю",
         sensitivityLabel: "Чутливість",
         hapticsLabel: "Тактильний відгук",
-        reverseLabel: "Зворотний напрям"
+        reverseLabel: "Зворотний напрям",
+        requiresModifierLabel: "Лише під час утримування клавіші"
     )
 }
