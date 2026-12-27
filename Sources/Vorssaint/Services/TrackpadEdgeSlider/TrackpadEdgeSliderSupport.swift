@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Vorssaint
 
+import CoreGraphics
 import Foundation
 
 /// What a slide along a trackpad edge adjusts.
@@ -53,6 +54,8 @@ struct TrackpadEdgeSliderConfig: Equatable {
     var sensitivity = Float(Defaults.defaultTrackpadEdgeSliderSensitivity) / 100
     var reversed = false
     var haptics = true
+    /// The key that must be held for the edges to work; nil when none is needed.
+    var modifier: ScrollHorizontalModifier?
 
     /// Reads the saved choices, falling back to the defaults for anything
     /// missing or out of range.
@@ -66,6 +69,9 @@ struct TrackpadEdgeSliderConfig: Equatable {
             defaults.integer(forKey: DefaultsKey.trackpadEdgeSlidersSensitivity))) / 100
         reversed = defaults.bool(forKey: DefaultsKey.trackpadEdgeSlidersReversed)
         haptics = defaults.bool(forKey: DefaultsKey.trackpadEdgeSlidersHaptics)
+        modifier = defaults.bool(forKey: DefaultsKey.trackpadEdgeSlidersRequiresModifier)
+            ? ScrollHorizontalModifier(storageValue: defaults.string(forKey: DefaultsKey.trackpadEdgeSlidersModifier))
+            : nil
     }
 
     init() {}
@@ -220,10 +226,12 @@ struct TrackpadEdgeSliderEngine {
 
     /// `position` is the normalized position of the finger when exactly one is
     /// down (x from the left, y from the bottom), nil when it cannot be read.
-    /// `typedRecently` is only asked for when a touch lands.
+    /// `typedRecently` is only asked for when a touch lands, and `flags` (the
+    /// keys held right now) only when the user chose a key to hold.
     mutating func update(fingerCount: Int,
                          position: (x: Float, y: Float)?,
-                         typedRecently: @autoclosure () -> Bool) -> TrackpadEdgeSliderOutput {
+                         typedRecently: @autoclosure () -> Bool,
+                         flags: @autoclosure () -> CGEventFlags = []) -> TrackpadEdgeSliderOutput {
         guard fingerCount > 0 else {
             phase = .idle
             carry = 0
@@ -231,6 +239,12 @@ struct TrackpadEdgeSliderEngine {
             return .idle
         }
         guard fingerCount == 1, let position else {
+            block()
+            return .idle
+        }
+        // Without the chosen key the touch is ordinary, and letting go of the
+        // key ends a slide at once.
+        if phase != .blocked, let modifier = config.modifier, !modifier.isHeldAlone(in: flags()) {
             block()
             return .idle
         }

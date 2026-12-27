@@ -61,6 +61,9 @@ struct MouseSettings: View {
         Defaults.defaultTrackpadEdgeSliderSensitivity
     @AppStorage(DefaultsKey.trackpadEdgeSlidersHaptics) private var trackpadEdgeHaptics = true
     @AppStorage(DefaultsKey.trackpadEdgeSlidersReversed) private var trackpadEdgeReversed = false
+    @AppStorage(DefaultsKey.trackpadEdgeSlidersRequiresModifier) private var trackpadEdgeRequiresModifier = false
+    @AppStorage(DefaultsKey.trackpadEdgeSlidersModifier) private var trackpadEdgeModifier =
+        ScrollHorizontalModifier.shift
     @AppStorage(DefaultsKey.mouseClickDebounceEnabled) private var mouseClickDebounceEnabled = false
     @AppStorage(DefaultsKey.mouseClickDebounceWindowMs) private var mouseClickDebounceWindow =
         Defaults.defaultMouseClickDebounceWindowMs
@@ -669,6 +672,16 @@ struct MouseSettings: View {
                         .onChange(of: trackpadEdgeReversed) { _, _ in
                             TrackpadEdgeSliderService.shared.syncWithPreferences()
                         }
+                    Toggle(trackpadEdgeSliderText.requiresModifierLabel, isOn: $trackpadEdgeRequiresModifier)
+                        .onChange(of: trackpadEdgeRequiresModifier) { _, _ in
+                            TrackpadEdgeSliderService.shared.syncWithPreferences()
+                        }
+                    if trackpadEdgeRequiresModifier {
+                        modifierKeys($trackpadEdgeModifier)
+                            .onChange(of: trackpadEdgeModifier) { _, _ in
+                                TrackpadEdgeSliderService.shared.syncWithPreferences()
+                            }
+                    }
                     if trackpadTouch.touchDeviceMissing {
                         Text(l10n.s.middleClickNoTrackpad)
                             .font(.caption)

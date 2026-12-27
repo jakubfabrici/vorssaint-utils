@@ -93,7 +93,8 @@ final class TrackpadEdgeSliderService {
         if clicking { engine.cancel() }
         let output = engine.update(fingerCount: frame.count,
                                    position: position,
-                                   typedRecently: typedRecentlyLocked())
+                                   typedRecently: typedRecentlyLocked(),
+                                   flags: CGEventSource.flagsState(.hidSystemState))
         var anchor: CGPoint?
         if output.holdsPointer {
             if pointerAnchor == nil { pointerAnchor = CGEvent(source: nil)?.location }
@@ -146,8 +147,11 @@ final class TrackpadEdgeSliderService {
                 self.stateLock.withLock { self.lastOwnKeyUptime = ProcessInfo.processInfo.systemUptime }
                 for _ in 0..<abs(steps) {
                     for down in [true, false] {
-                        CGEvent(keyboardEventSource: source, virtualKey: key, keyDown: down)?
-                            .post(tap: .cghidEventTap)
+                        let event = CGEvent(keyboardEventSource: source, virtualKey: key, keyDown: down)
+                        // The key held for the slide must not turn the plain
+                        // arrow into a shortcut such as ⇧→ or ⌘→.
+                        event?.flags.subtract([.maskShift, .maskAlternate, .maskControl, .maskCommand])
+                        event?.post(tap: .cghidEventTap)
                     }
                 }
             }

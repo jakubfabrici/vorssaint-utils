@@ -160,6 +160,8 @@ enum DefaultsKey {
     static let trackpadEdgeSlidersSensitivity = "trackpadEdgeSlidersSensitivity"  // percent: 200 covers the whole range in half the travel
     static let trackpadEdgeSlidersHaptics = "trackpadEdgeSlidersHaptics"  // a light tick as the slide passes each step of the system keys
     static let trackpadEdgeSlidersReversed = "trackpadEdgeSlidersReversed"  // slide down to raise the level instead of up
+    static let trackpadEdgeSlidersRequiresModifier = "trackpadEdgeSlidersRequiresModifier"  // the edges only work while a key is held
+    static let trackpadEdgeSlidersModifier = "trackpadEdgeSlidersModifier"  // that key: "shift" (default), "option", "control" or "command"
     static let previewSize = "previewSize"                // dock preview thumbnail size (once shared with the app switcher)
     static let switcherPreviewSize = "switcherPreviewSize" // app switcher thumbnail size
     static let autoCheckUpdates = "autoCheckUpdates"
@@ -1371,6 +1373,8 @@ enum Defaults {
         DefaultsKey.trackpadEdgeSlidersSensitivity: defaultTrackpadEdgeSliderSensitivity,
         DefaultsKey.trackpadEdgeSlidersHaptics: true,
         DefaultsKey.trackpadEdgeSlidersReversed: false,
+        DefaultsKey.trackpadEdgeSlidersRequiresModifier: false,
+        DefaultsKey.trackpadEdgeSlidersModifier: ScrollHorizontalModifier.shift.rawValue,
         DefaultsKey.previewSize: "normal",
         DefaultsKey.switcherPreviewSize: "normal",
         DefaultsKey.autoCheckUpdates: true,
