@@ -202,7 +202,7 @@ final class FanControlService: ObservableObject {
                 }
                 if let failure { self.error = failure }
                 UserDefaults.standard.removeObject(forKey: DefaultsKey.fanControlRecoveryNeeded)
-                if !AppFeature.fanControl.isAvailable {
+                if !Self.helperIsNeeded {
                     do {
                         try Self.appService.unregister()
                         UserDefaults.standard.removeObject(forKey: DefaultsKey.fanControlHelperVersion)
@@ -279,10 +279,8 @@ final class FanControlService: ObservableObject {
             else { return false }
             return unregisterForRemoval(service)
         }
-        let connection = NSXPCConnection(machServiceName: FanControlIdentifiers.helperID,
-                                         options: .privileged)
-        connection.remoteObjectInterface = NSXPCInterface(with: FanControlXPCProtocol.self)
-        connection.setCodeSigningRequirement(FanControlIdentifiers.helperCodeRequirement)
+        guard ChargeLimitService.releaseForRemoval() else { return false }
+        let connection = makeConnection()
         let semaphore = DispatchSemaphore(value: 0)
         let resultLock = NSLock()
         var restored = false
@@ -314,6 +312,30 @@ final class FanControlService: ObservableObject {
         } catch {
             return false
         }
+    }
+
+    // MARK: - Shared helper
+
+    /// The charge limit works through the same helper, so it outlives Fan
+    /// Control while that feature is installed.
+    private static var helperIsNeeded: Bool {
+        AppFeature.fanControl.isAvailable || ChargeLimitService.needsHelper
+    }
+
+    static func makeConnection() -> NSXPCConnection {
+        let connection = NSXPCConnection(machServiceName: FanControlIdentifiers.helperID,
+                                         options: .privileged)
+        connection.remoteObjectInterface = NSXPCInterface(with: FanControlXPCProtocol.self)
+        connection.setCodeSigningRequirement(FanControlIdentifiers.helperCodeRequirement)
+        return connection
+    }
+
+    /// Whether the helper registered now is this build's and may be called.
+    /// Starts the swap after an update, which `isWorking` reports.
+    func prepareForChargeLimit() -> Bool {
+        refreshAccessState()
+        guard accessState == .enabled, !isWorking else { return false }
+        return !replaceRegistrationIfNeeded() && !Self.helperAwaitsRegistration
     }
 
     // MARK: - Resume
@@ -421,10 +443,7 @@ final class FanControlService: ObservableObject {
 
     private func proxy(errorHandler: @escaping (NSXPCConnection) -> Void) -> FanControlXPCProtocol? {
         if connection == nil {
-            let connection = NSXPCConnection(machServiceName: FanControlIdentifiers.helperID,
-                                             options: .privileged)
-            connection.remoteObjectInterface = NSXPCInterface(with: FanControlXPCProtocol.self)
-            connection.setCodeSigningRequirement(FanControlIdentifiers.helperCodeRequirement)
+            let connection = Self.makeConnection()
             connection.interruptionHandler = { [weak self, weak connection] in
                 DispatchQueue.main.async {
                     guard let connection, self?.connection === connection else { return }
@@ -590,6 +609,7 @@ final class FanControlService: ObservableObject {
                 error = .authorizationRequired
                 return
             }
+            guard !Self.helperIsNeeded else { return }
             do {
                 try Self.appService.unregister()
                 UserDefaults.standard.removeObject(forKey: DefaultsKey.fanControlHelperVersion)
@@ -606,7 +626,7 @@ final class FanControlService: ObservableObject {
             self.isWorking = false
             guard let response, response.succeeded, !response.snapshot.isCooling else { return }
             UserDefaults.standard.removeObject(forKey: DefaultsKey.fanControlRecoveryNeeded)
-            guard !AppFeature.fanControl.isAvailable else {
+            guard !Self.helperIsNeeded else {
                 self.stopIdleWorkIfPossible()
                 return
             }

@@ -529,9 +529,11 @@ private final class FanControlController {
 private final class FanControlSession: NSObject, FanControlXPCProtocol {
     let id = UUID()
     private let controller: FanControlController
+    private let chargeLimit: ChargeLimitHelper
 
-    init(controller: FanControlController) {
+    init(controller: FanControlController, chargeLimit: ChargeLimitHelper) {
         self.controller = controller
+        self.chargeLimit = chargeLimit
     }
 
     func status(withReply reply: @escaping (Data) -> Void) {
@@ -553,10 +555,19 @@ private final class FanControlSession: NSObject, FanControlXPCProtocol {
     func restoreAutomatic(withReply reply: @escaping (Data) -> Void) {
         controller.restore(reply: reply)
     }
+
+    func chargeLimitStatus(withReply reply: @escaping (Data) -> Void) {
+        chargeLimit.status(reply: reply)
+    }
+
+    func setChargeLimit(_ limit: Int, withReply reply: @escaping (Data) -> Void) {
+        chargeLimit.setLimit(limit, reply: reply)
+    }
 }
 
 private final class FanControlListenerDelegate: NSObject, NSXPCListenerDelegate {
     private let controller: FanControlController
+    private let chargeLimit = ChargeLimitHelper()
 
     init(controller: FanControlController) {
         self.controller = controller
@@ -564,7 +575,7 @@ private final class FanControlListenerDelegate: NSObject, NSXPCListenerDelegate 
 
     func listener(_ listener: NSXPCListener,
                   shouldAcceptNewConnection connection: NSXPCConnection) -> Bool {
-        let session = FanControlSession(controller: controller)
+        let session = FanControlSession(controller: controller, chargeLimit: chargeLimit)
         connection.exportedInterface = NSXPCInterface(with: FanControlXPCProtocol.self)
         connection.exportedObject = session
         connection.invalidationHandler = { [weak controller] in
