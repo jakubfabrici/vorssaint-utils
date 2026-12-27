@@ -526,7 +526,7 @@ enum FeatureCatalogTests {
                 installDefaults.persistentDomain(forName: installSuiteName) ?? [:]
             }
             for feature in AppFeature.allCases
-            where !feature.enabledKeys.isEmpty && feature != .notchLiveEqualizer {
+            where !feature.enabledKeys.isEmpty && feature != .notchLiveEqualizer && feature != .chargeLimit {
                 feature.enableOnFirstInstall(in: installDefaults, savedValues: savedValues())
                 suite.expect(feature.enabledKeys.contains {
                     savedValues()[$0] as? Bool == true
@@ -537,6 +537,9 @@ enum FeatureCatalogTests {
                                                                 savedValues: savedValues())
             suite.expect(savedValues()[DefaultsKey.notchLiveEqualizer] == nil,
                    "installing the live equalizer leaves its audio recording switch off")
+            AppFeature.chargeLimit.enableOnFirstInstall(in: installDefaults, savedValues: savedValues())
+            suite.expect(savedValues()[DefaultsKey.chargeLimitEnabled] == nil,
+                   "installing the charge limit never starts limiting: its switch asks for the approval")
             AppFeature.windowLayout.enableOnFirstInstall(in: installDefaults,
                                                           savedValues: savedValues())
             suite.expect(installDefaults.bool(forKey: DefaultsKey.windowLayoutShortcutsEnabled),

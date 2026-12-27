@@ -355,7 +355,7 @@ enum SettingsDirectory {
                                         (.brightness, [brightness.pageTitle, brightness.enable]),
                                         (.extraBrightness, [s.extraBrightnessName]),
                                         (.bluetoothSleep, [bluetooth.pageTitle]),
-                                        (.chargeLimit, [chargeLimit.pageTitle]),
+                                        (.chargeLimit, [chargeLimit.pageTitle, chargeLimit.enable]),
                                        ], terms: [
                                         .init([s.dimScreenOnLidCloseTitle], feature: .keepAwake,
                                               when: state.on(DefaultsKey.clamshellPreferred)),
