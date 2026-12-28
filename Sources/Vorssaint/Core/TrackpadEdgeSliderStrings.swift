@@ -33,11 +33,14 @@ extension FeatureStrings {
     static func trackpadEdgeSliders(_ language: AppLanguage) -> TrackpadEdgeSliderStrings {
         switch language {
         case .enUS: return .enUS
+        case .nl: return .nl
         case .ptBR: return .ptBR
         case .tr: return .tr
         case .ru: return .ru
         case .es: return .es
+        case .ca: return .ca
         case .sk: return .sk
+        case .cs: return .cs
         case .de: return .de
         case .fr: return .fr
         case .it: return .it
@@ -67,6 +70,23 @@ extension TrackpadEdgeSliderStrings {
         hapticsLabel: "Haptic feedback",
         reverseLabel: "Reverse direction",
         requiresModifierLabel: "Only while holding a key"
+    )
+
+    static let nl = TrackpadEdgeSliderStrings(
+        title: "Schuiven langs de trackpadrand",
+        caption: "Schuif met één vinger langs de linker- of rechterrand van het trackpad om helderheid of volume te wijzigen, of langs de onderrand om door een video te spoelen.",
+        leftLabel: "Linkerrand",
+        rightLabel: "Rechterrand",
+        bottomLabel: "Onderrand",
+        actionOff: "Uit",
+        actionBrightness: "Helderheid",
+        actionVolume: "Volume",
+        actionSeek: "Spoelen in video",
+        widthLabel: "Randbreedte",
+        sensitivityLabel: "Gevoeligheid",
+        hapticsLabel: "Haptische feedback",
+        reverseLabel: "Keer richting om",
+        requiresModifierLabel: "Alleen terwijl een toets wordt ingedrukt"
     )
 
     static let ptBR = TrackpadEdgeSliderStrings(
@@ -137,6 +157,23 @@ extension TrackpadEdgeSliderStrings {
         requiresModifierLabel: "Solo al mantener pulsada una tecla"
     )
 
+    static let ca = TrackpadEdgeSliderStrings(
+        title: "Lliscadors a les vores del trackpad",
+        caption: "Llisca un dit per la vora esquerra o dreta del trackpad per canviar la brillantor o el volum, o per la vora inferior per avançar o retrocedir en un vídeo.",
+        leftLabel: "Vora esquerra",
+        rightLabel: "Vora dreta",
+        bottomLabel: "Vora inferior",
+        actionOff: "Desactivat",
+        actionBrightness: "Brillantor",
+        actionVolume: "Volum",
+        actionSeek: "Avança o retrocedeix el vídeo",
+        widthLabel: "Amplada de la vora",
+        sensitivityLabel: "Sensibilitat",
+        hapticsLabel: "Resposta hàptica",
+        reverseLabel: "Inverteix la direcció",
+        requiresModifierLabel: "Només mentre es manté premuda una tecla"
+    )
+
     static let sk = TrackpadEdgeSliderStrings(
         title: "Posuvníky na okrajoch trackpadu",
         caption: "Posunutím jedného prsta po ľavom alebo pravom okraji trackpadu zmeníte jas alebo hlasitosť, po spodnom okraji sa posúvate vo videu.",
@@ -152,6 +189,23 @@ extension TrackpadEdgeSliderStrings {
         hapticsLabel: "Haptická odozva",
         reverseLabel: "Obrátiť smer",
         requiresModifierLabel: "Len pri podržaní klávesu"
+    )
+
+    static let cs = TrackpadEdgeSliderStrings(
+        title: "Posuvníky na okrajích trackpadu",
+        caption: "Posunutím jednoho prstu po levém nebo pravém okraji trackpadu změníte jas nebo hlasitost, po spodním okraji se posouváte ve videu.",
+        leftLabel: "Levý okraj",
+        rightLabel: "Pravý okraj",
+        bottomLabel: "Spodní okraj",
+        actionOff: "Vypnuto",
+        actionBrightness: "Jas",
+        actionVolume: "Hlasitost",
+        actionSeek: "Posun ve videu",
+        widthLabel: "Šířka okraje",
+        sensitivityLabel: "Citlivost",
+        hapticsLabel: "Haptická odezva",
+        reverseLabel: "Obrátit směr",
+        requiresModifierLabel: "Jen při podržení klávesy"
     )
 
     static let de = TrackpadEdgeSliderStrings(

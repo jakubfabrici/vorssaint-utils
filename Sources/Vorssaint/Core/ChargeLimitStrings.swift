@@ -23,11 +23,14 @@ extension FeatureStrings {
     static func chargeLimit(_ language: AppLanguage) -> ChargeLimitStrings {
         switch language {
         case .enUS: return .enUS
+        case .nl: return .nl
         case .ptBR: return .ptBR
         case .tr: return .tr
         case .ru: return .ru
         case .es: return .es
+        case .ca: return .ca
         case .sk: return .sk
+        case .cs: return .cs
         case .de: return .de
         case .fr: return .fr
         case .it: return .it
@@ -53,6 +56,19 @@ extension ChargeLimitStrings {
         approvalCaption: "Allow Vorssaint in Login Items so its protected helper can set the limit.",
         failed: "macOS did not confirm the limit. Switch it off and on to try again.",
         unsupported: "The charge limit needs a MacBook with macOS 27."
+    )
+
+    static let nl = ChargeLimitStrings(
+        pageTitle: "Laadlimiet",
+        hubDescription: "Stopt met laden van de batterij bij het percentage dat je kiest, ook onder de 80% die macOS toestaat.",
+        enable: "Laden van de batterij beperken",
+        enableCaption: "macOS bewaakt de limiet, ook als de Mac slaapt of Vorssaint is gesloten. Boven de limiet kan de Mac op de batterij werken tot die is bereikt. macOS laadt nog steeds af en toe op tot 100% om de batterijmeting nauwkeurig te houden.",
+        limitLabel: "Laden tot",
+        activeFormat: "macOS houdt de limiet op %d%%.",
+        chargingToFull: "macOS laadt deze keer op tot 100%. Daarna geldt de limiet weer.",
+        approvalCaption: "Sta Vorssaint toe bij Inloggen, zodat het beveiligde hulpprogramma de limiet kan instellen.",
+        failed: "macOS heeft de limiet niet bevestigd. Zet hem uit en weer aan om het opnieuw te proberen.",
+        unsupported: "De laadlimiet vereist een MacBook met macOS 27."
     )
 
     static let ptBR = ChargeLimitStrings(
@@ -107,6 +123,19 @@ extension ChargeLimitStrings {
         unsupported: "El límite de carga necesita un MacBook con macOS 27."
     )
 
+    static let ca = ChargeLimitStrings(
+        pageTitle: "Límit de càrrega",
+        hubDescription: "Atura la càrrega de la bateria al percentatge que triïs, també per sota del 80% que permet el macOS.",
+        enable: "Limita la càrrega de la bateria",
+        enableCaption: "El macOS manté el límit, també quan el Mac dorm o el Vorssaint és tancat. Per sobre del límit, el Mac pot funcionar amb la bateria fins que hi arribi. El macOS encara carrega fins al 100% de tant en tant perquè la lectura de la bateria sigui precisa.",
+        limitLabel: "Carrega fins al",
+        activeFormat: "El macOS manté el límit al %d%%.",
+        chargingToFull: "Aquesta vegada el macOS carrega fins al 100%. Després el límit es torna a aplicar.",
+        approvalCaption: "Permet el Vorssaint a Ítems d’inici de sessió perquè el seu assistent protegit pugui definir el límit.",
+        failed: "El macOS no ha confirmat el límit. Desactiva’l i torna’l a activar per provar-ho de nou.",
+        unsupported: "El límit de càrrega necessita un MacBook amb el macOS 27."
+    )
+
     static let sk = ChargeLimitStrings(
         pageTitle: "Limit nabíjania",
         hubDescription: "Zastaví nabíjanie batérie na percentách, ktoré si vyberiete, aj pod 80 %, ktoré povoľuje macOS.",
@@ -118,6 +147,19 @@ extension ChargeLimitStrings {
         approvalCaption: "Povoľte Vorssaint v časti Položky a rozšírenia spúšťané pri prihlásení, aby jeho chránený pomocník mohol nastaviť limit.",
         failed: "macOS limit nepotvrdil. Vypnite ho a zapnite, aby sa to skúsilo znova.",
         unsupported: "Limit nabíjania vyžaduje MacBook s macOS 27."
+    )
+
+    static let cs = ChargeLimitStrings(
+        pageTitle: "Limit nabíjení",
+        hubDescription: "Zastaví nabíjení baterie na procentech, která si vyberete, i pod 80 %, která povoluje macOS.",
+        enable: "Omezit nabíjení baterie",
+        enableCaption: "Limit drží macOS, i když Mac spí nebo je Vorssaint zavřený. Nad limitem může Mac běžet z baterie, dokud na něj neklesne. macOS občas i tak nabije na 100 %, aby údaj o baterii zůstal přesný.",
+        limitLabel: "Nabíjet do",
+        activeFormat: "macOS drží limit na %d %%.",
+        chargingToFull: "Tentokrát macOS nabíjí na 100 %. Potom bude limit znovu platit.",
+        approvalCaption: "Povolte Vorssaint v části Položky přihlášení, aby jeho chráněný pomocník mohl nastavit limit.",
+        failed: "macOS limit nepotvrdil. Vypněte ho a zapněte, aby se to zkusilo znovu.",
+        unsupported: "Limit nabíjení vyžaduje MacBook s macOS 27."
     )
 
     static let de = ChargeLimitStrings(

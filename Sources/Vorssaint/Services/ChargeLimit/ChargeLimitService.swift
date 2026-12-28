@@ -176,7 +176,12 @@ final class ChargeLimitService: ObservableObject {
         }
         helperReady = helper.$isWorking.removeDuplicates().dropFirst().filter { !$0 }
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.reconcile() }
+            .sink { [weak self] _ in
+                // A refused swap ends here too. Asking again at once would repeat
+                // it without end; the next wake or activation does.
+                guard !FanControlService.helperAwaitsRegistration else { return }
+                self?.reconcile()
+            }
     }
 
     private func stopObserving() {
