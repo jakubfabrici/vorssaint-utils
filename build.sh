@@ -410,6 +410,8 @@ if (( TEST )); then
         Sources/Vorssaint/Core/BluetoothSleepStrings.swift
         Sources/Vorssaint/Core/ChargeLimitStrings.swift
         Sources/Vorssaint/Services/ChargeLimit/ChargeLimitSupport.swift
+        Sources/Vorssaint/Core/WatchLockStrings.swift
+        Sources/Vorssaint/Services/WatchLock/WatchLockSupport.swift
         Sources/Vorssaint/Core/PermissionGuideStrings.swift
         Sources/Vorssaint/Core/PermissionSupport.swift
         Sources/Vorssaint/Core/FanControlStrings.swift

@@ -282,10 +282,15 @@ final class QuickTogglesService: ObservableObject {
     /// path stands in (with a password required, it locks too).
     func lockScreen() {
         guard available else { return }
-        if let lock = Self.lockScreenFunction {
+        Self.lockScreenNow()
+    }
+
+    /// The lock itself, also for features that work without the quick toggles.
+    static func lockScreenNow() {
+        if let lock = lockScreenFunction {
             _ = lock()
         } else {
-            startScreenSaver()
+            openScreenSaver()
         }
     }
 
@@ -299,6 +304,10 @@ final class QuickTogglesService: ObservableObject {
 
     func startScreenSaver() {
         guard available else { return }
+        Self.openScreenSaver()
+    }
+
+    private static func openScreenSaver() {
         let url = URL(fileURLWithPath: "/System/Library/CoreServices/ScreenSaverEngine.app")
         NSWorkspace.shared.openApplication(at: url,
                                            configuration: NSWorkspace.OpenConfiguration())

@@ -25,6 +25,7 @@ enum SettingsSectionAnchor: String, CaseIterable, Hashable {
     case extraBrightness
     case bluetoothSleep
     case chargeLimit
+    case watchLock
     case scrollDirection
     case scrollZoom
     case focusFollowsMouse
@@ -72,7 +73,7 @@ enum SettingsSectionAnchor: String, CaseIterable, Hashable {
         case .panelConfiguration, .mixer, .audioPriority, .musicBlocking,
              .soundOutputSwitcher:
             return .general
-        case .keepAwake, .brightness, .extraBrightness, .bluetoothSleep, .chargeLimit: return .energy
+        case .keepAwake, .brightness, .extraBrightness, .bluetoothSleep, .chargeLimit, .watchLock: return .energy
         case .scrollDirection, .scrollZoom, .focusFollowsMouse, .smoothScroll, .linearScroll, .scrollSpeed, .mouseAcceleration, .mouseNavigation, .mouseButtonShortcuts,
              .middleClick, .trackpadGestures, .trackpadEdgeSliders, .mouseClickDebounce:
             return .mouse
@@ -404,6 +405,8 @@ extension AppFeature {
             return FeatureSettingsDestination(.energy, sectionAnchor: .bluetoothSleep)
         case .chargeLimit:
             return FeatureSettingsDestination(.energy, sectionAnchor: .chargeLimit)
+        case .watchLock:
+            return FeatureSettingsDestination(.energy, sectionAnchor: .watchLock)
 
         case .quickLauncher:
             return FeatureSettingsDestination(.quickTools, sectionAnchor: .quickLauncher)
@@ -469,7 +472,7 @@ enum FeatureVisibilitySupport {
     /// always shows (General, Shortcuts, About and friends).
     static func features(for page: SettingsPage) -> [AppFeature] {
         switch page {
-        case .energy: return [.keepAwake, .brightness, .extraBrightness, .bluetoothSleep, .chargeLimit]
+        case .energy: return [.keepAwake, .brightness, .extraBrightness, .bluetoothSleep, .chargeLimit, .watchLock]
         case .monitor: return monitorFeatures
         case .mouse: return [.scrollInverter, .scrollHorizontal, .scrollZoom, .focusFollowsMouse, .smoothScroll, .linearScroll, .scrollSpeed, .mouseAcceleration, .mouseNavigation, .mouseButtonShortcuts,
                              .middleClick, .trackpadGestures, .trackpadEdgeSliders, .mouseClickDebounce]

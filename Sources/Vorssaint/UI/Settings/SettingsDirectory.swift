@@ -26,7 +26,7 @@ struct SettingsSearchState: Equatable {
         switches = Set([
             DefaultsKey.clamshellPreferred, DefaultsKey.keepAwakeMouseJiggleEnabled, DefaultsKey.brightnessControlEnabled,
             DefaultsKey.displayVolumeEnabled, DefaultsKey.displayVolumeKeysEnabled,
-            DefaultsKey.bluetoothSleepEnabled, DefaultsKey.dockPreviewEnabled, DefaultsKey.switcherSimpleMode,
+            DefaultsKey.bluetoothSleepEnabled, DefaultsKey.watchLockEnabled, DefaultsKey.dockPreviewEnabled, DefaultsKey.switcherSimpleMode,
             DefaultsKey.switcherIconRowMode, DefaultsKey.notchLyricsEnabled, DefaultsKey.notchShelf,
             DefaultsKey.notchClipboardWindow, DefaultsKey.notchLowBatteryTint, DefaultsKey.notchLowBatteryEarly,
             DefaultsKey.notchHideInFullscreen, DefaultsKey.notchHoverInFullscreen, DefaultsKey.notchOpenOnHover,
@@ -246,6 +246,7 @@ enum SettingsDirectory {
         let brightness = FeatureStrings.brightness(language)
         let bluetooth = FeatureStrings.bluetoothSleep(language)
         let chargeLimit = FeatureStrings.chargeLimit(language)
+        let watchLock = FeatureStrings.watchLock(language)
         let barStyle = FeatureStrings.menuBarAppearance(language)
         let previews = FeatureStrings.windowPreviewExclusions(language)
         let notch = FeatureStrings.notch(language)
@@ -373,6 +374,7 @@ enum SettingsDirectory {
                                         (.extraBrightness, [s.extraBrightnessName]),
                                         (.bluetoothSleep, [bluetooth.pageTitle]),
                                         (.chargeLimit, [chargeLimit.pageTitle, chargeLimit.enable]),
+                                        (.watchLock, [watchLock.pageTitle, watchLock.enable]),
                                        ], terms: [
                                         .init([s.dimScreenOnLidCloseTitle], feature: .keepAwake,
                                               when: state.on(DefaultsKey.clamshellPreferred)),
@@ -392,6 +394,10 @@ enum SettingsDirectory {
                                         .init([bluetooth.enable], feature: .bluetoothSleep, when: state.hardware.bluetoothSleep),
                                         .init([bluetooth.restoreToggle], feature: .bluetoothSleep,
                                               when: state.hardware.bluetoothSleep && state.on(DefaultsKey.bluetoothSleepEnabled)),
+                                        .init([watchLock.watchLabel, watchLock.delayLabel, watchLock.distanceLabel],
+                                              feature: .watchLock, when: state.on(DefaultsKey.watchLockEnabled)),
+                                        .init([watchLock.powerLabel], feature: .watchLock,
+                                              when: state.hardware.battery && state.on(DefaultsKey.watchLockEnabled)),
                                        ]),
                 SettingsDirectoryItem(page: .monitor, title: s.tabMonitor, icon: "chart.line.uptrend.xyaxis",
                                        keywords: [s.menuBarSpacingLabel, s.menuBarHideIconToggle, barStyle.label,

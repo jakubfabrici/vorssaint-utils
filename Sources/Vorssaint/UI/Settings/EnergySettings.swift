@@ -5,7 +5,7 @@ import SwiftUI
 
 /// The Energy page: Keep Awake with its live status and options, the
 /// displays' brightness and power, extra brightness on XDR panels,
-/// Bluetooth on sleep and the charge limit. One card per feature, opened by a row that names it,
+/// Bluetooth on sleep, the charge limit and the Apple Watch lock. One card per feature, opened by a row that names it,
 /// says what it is doing right now and switches it.
 struct EnergySettings: View {
     var focus: SettingsSectionAnchor?
@@ -75,6 +75,10 @@ struct EnergySettings: View {
                     chargeLimitCard
                         .settingsSectionAnchor(.chargeLimit, cornerRadius: 16)
                 }
+                if (focus == nil || focus == .watchLock), AppFeature.watchLock.isAvailable {
+                    WatchLockCard()
+                        .settingsSectionAnchor(.watchLock, cornerRadius: 16)
+                }
             }
             .frame(maxWidth: 760)
             .frame(maxWidth: .infinity)
@@ -118,6 +122,7 @@ struct EnergySettings: View {
         case .extraBrightness: return l10n.s.extraBrightnessName
         case .bluetoothSleep: return FeatureStrings.bluetoothSleep(l10n.language).pageTitle
         case .chargeLimit: return FeatureStrings.chargeLimit(l10n.language).pageTitle
+        case .watchLock: return FeatureStrings.watchLock(l10n.language).pageTitle
         default: return l10n.s.tabEnergy
         }
     }
@@ -129,6 +134,7 @@ struct EnergySettings: View {
         case .extraBrightness: return FeatureStrings.hub(l10n.language).descExtraBrightness
         case .bluetoothSleep: return FeatureStrings.bluetoothSleep(l10n.language).hubDescription
         case .chargeLimit: return FeatureStrings.chargeLimit(l10n.language).hubDescription
+        case .watchLock: return FeatureStrings.watchLock(l10n.language).hubDescription
         default: return FeatureStrings.settingsPages(l10n.language).energyDescription
         }
     }

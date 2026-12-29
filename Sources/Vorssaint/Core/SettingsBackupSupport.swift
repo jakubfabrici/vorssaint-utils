@@ -145,6 +145,9 @@ enum SettingsBackupSupport {
         DefaultsKey.bluetoothSleepRestorePending,
         // The limit macOS holds now belongs to this Mac's battery.
         DefaultsKey.chargeLimitApplied,
+        // Core Bluetooth gives the same watch another identifier on every Mac.
+        DefaultsKey.watchLockDeviceID,
+        DefaultsKey.watchLockDeviceName,
         DefaultsKey.micMuteActive,
         DefaultsKey.micMuteReleasePending,
         DefaultsKey.micMuteReleasedUIDs,
