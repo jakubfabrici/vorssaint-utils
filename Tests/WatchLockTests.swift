@@ -29,6 +29,10 @@ enum WatchLockTests {
                      "one strong signal from afar does not postpone the lock")
         suite.expect(deadline([(-40, 1), (-41, 2), (-42, 3), (-88, 4), (-90, 5), (-50, 6), (-48, 7)]) == 37,
                      "coming back in time postpones the lock")
+        suite.expect(deadline([(-40, 1), (-41, 2), (-42, 3), (-88, 20)]) == 33,
+                     "the first weak signal after a silence does not restart the countdown")
+        suite.expect(deadline([(-40, 1), (-41, 2), (-42, 3), (-43, 20)]) == 50,
+                     "a near signal after a silence restarts it")
         suite.expect(deadline([(127, 1), (127, 2), (127, 3)]) == nil, "missing readings are not a near watch")
 
         var unlocked = WatchProximity()

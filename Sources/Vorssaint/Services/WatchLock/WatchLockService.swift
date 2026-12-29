@@ -47,6 +47,7 @@ final class WatchLockService: NSObject, ObservableObject {
     /// Devices asked for their model while the picker shows. Core Bluetooth
     /// drops a connection nobody retains.
     private var asked: [UUID: CBPeripheral] = [:]
+    private var answered = Set<UUID>()
 
     private override init() { super.init() }
 
@@ -113,7 +114,9 @@ final class WatchLockService: NSObject, ObservableObject {
         let searches = isEnabled && showsSettings
         if !searches { stopAsking() }
         if watchesForLock || searches {
-            if let central { scan(central) } else {
+            if let central {
+                if !central.isScanning { scan(central) }
+            } else {
                 central = CBCentralManager(delegate: self, queue: .main,
                                            options: [CBCentralManagerOptionShowPowerAlertKey: false])
             }
@@ -136,7 +139,7 @@ final class WatchLockService: NSObject, ObservableObject {
     }
 
     private func scan(_ central: CBCentralManager) {
-        guard central.state == .poweredOn, !central.isScanning else { return }
+        guard central.state == .poweredOn else { return }
         central.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: true])
     }
 
@@ -243,7 +246,13 @@ extension WatchLockService: CBCentralManagerDelegate, CBPeripheralDelegate {
         // Bluetooth going away says nothing about where the watch is.
         proximity.reset()
         scheduleLock()
-        if central.state == .poweredOn { scan(central) } else { asked = [:] }
+        if central.state == .poweredOn {
+            // Always asked again: a scan does not survive Bluetooth going off.
+            scan(central)
+        } else {
+            asked = [:]
+            answered = []
+        }
         refreshStatus()
     }
 
@@ -279,6 +288,7 @@ extension WatchLockService: CBCentralManagerDelegate, CBPeripheralDelegate {
             if central?.state == .poweredOn { central?.cancelPeripheralConnection(peripheral) }
         }
         asked = [:]
+        answered = []
         if !nearbyWatches.isEmpty { nearbyWatches = [] }
     }
 
@@ -291,24 +301,36 @@ extension WatchLockService: CBCentralManagerDelegate, CBPeripheralDelegate {
         asked[peripheral.identifier] = nil
     }
 
+    func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
+        if !answered.contains(peripheral.identifier) { asked[peripheral.identifier] = nil }
+    }
+
+    private func finish(_ peripheral: CBPeripheral) {
+        answered.insert(peripheral.identifier)
+        central?.cancelPeripheralConnection(peripheral)
+    }
+
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
+        guard error == nil else { central?.cancelPeripheralConnection(peripheral); return }
         guard let service = peripheral.services?.first(where: { $0.uuid == Self.deviceInformation }) else {
-            central?.cancelPeripheralConnection(peripheral)
+            finish(peripheral)
             return
         }
         peripheral.discoverCharacteristics([Self.modelNumber], for: service)
     }
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
+        guard error == nil else { central?.cancelPeripheralConnection(peripheral); return }
         guard let model = service.characteristics?.first(where: { $0.uuid == Self.modelNumber }) else {
-            central?.cancelPeripheralConnection(peripheral)
+            finish(peripheral)
             return
         }
         peripheral.readValue(for: model)
     }
 
     func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
-        central?.cancelPeripheralConnection(peripheral)
+        guard error == nil else { central?.cancelPeripheralConnection(peripheral); return }
+        finish(peripheral)
         guard let model = characteristic.value.flatMap({ String(data: $0, encoding: .utf8) }),
               WatchLockSupport.isWatchModel(model), let name = peripheral.name,
               !nearbyWatches.contains(where: { $0.id == peripheral.identifier }) else { return }

@@ -66,16 +66,19 @@ enum WatchLockSupport {
 /// having seen the watch near since the last reset, so a watch left at home or
 /// a flat one never locks a Mac again right after it was unlocked.
 struct WatchProximity {
-    private var recent: [Int] = []
+    private static let window: TimeInterval = 10
+    private var recent: [(signal: Int, time: TimeInterval)] = []
     private var lastNear: TimeInterval?
 
     /// The middle of the last three signals counts, so neither one weak nor
-    /// one strong reading decides alone.
+    /// one strong reading decides alone. Signals from before a silence say
+    /// nothing about now, so with fewer left the weaker one counts.
     mutating func observe(signal: Int, at time: TimeInterval, weakest: Int) {
         // Core Bluetooth reports 127 when it has no reading.
         guard signal < 0 else { return }
-        recent = Array((recent + [signal]).suffix(3))
-        if recent.count == 3, recent.sorted()[1] >= weakest { lastNear = time }
+        recent = (recent + [(signal, time)]).suffix(3).filter { time - $0.time <= Self.window }
+        guard recent.count == 3 || lastNear != nil else { return }
+        if recent.map(\.signal).sorted()[(recent.count - 1) / 2] >= weakest { lastNear = time }
     }
 
     /// The moment to lock unless the watch is seen near before it; nil while
