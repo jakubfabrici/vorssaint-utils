@@ -311,6 +311,12 @@ enum DefaultsKey {
     // Set while macOS may hold a limit Vorssaint asked for, so it is released
     // even when the feature or the app goes away first.
     static let chargeLimitApplied = "chargeLimitApplied"
+    static let watchLockEnabled = "watchLockEnabled"
+    static let watchLockDeviceID = "watchLockDeviceID"  // Core Bluetooth identifier ("" = none)
+    static let watchLockDeviceName = "watchLockDeviceName"
+    static let watchLockDelay = "watchLockDelay"  // seconds
+    static let watchLockDistance = "watchLockDistance"
+    static let watchLockPower = "watchLockPower"
     static let musicBlockEnabled = "musicBlockEnabled"
     static let musicBlockReplacementPath = "musicBlockReplacementPath"  // app bundle path ("" = none)
     static let musicBlockPlayReplacement = "musicBlockPlayReplacement" // play after Play/Pause opens the replacement
@@ -1517,6 +1523,12 @@ enum Defaults {
         DefaultsKey.chargeLimitEnabled: false,
         DefaultsKey.chargeLimitPercent: ChargeLimitPolicy.defaultLimit,
         DefaultsKey.chargeLimitApplied: false,
+        DefaultsKey.watchLockEnabled: false,
+        DefaultsKey.watchLockDeviceID: "",
+        DefaultsKey.watchLockDeviceName: "",
+        DefaultsKey.watchLockDelay: WatchLockSupport.defaultDelay,
+        DefaultsKey.watchLockDistance: WatchLockDistance.medium.rawValue,
+        DefaultsKey.watchLockPower: WatchLockPower.always.rawValue,
         DefaultsKey.musicBlockEnabled: false,
         DefaultsKey.musicBlockReplacementPath: "",
         DefaultsKey.musicBlockPlayReplacement: true,
